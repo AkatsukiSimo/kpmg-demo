@@ -6,7 +6,7 @@ function App() {
     {
       id: 1,
       type: 'ai',
-      content: '你好，我是您的AI助手，有什么可以帮您的吗？'
+      content: 'Hello, I am your AI assistant. How can I help you?'
     },
     {
       id: 2,
@@ -17,8 +17,8 @@ function App() {
   "p_id": [0],
   "type": "button",
   "action": "skip",
-  "content": "你好",
-  "prompt": "请点击开始对话",
+  "content": "Hello",
+  "prompt": "Please click to start conversation",
   "actived": false
 }
 </WorkFlow>`
@@ -26,12 +26,12 @@ function App() {
   ]);
   const [inputMessage, setInputMessage] = useState('');
 
-  // 快捷消息列表
+  // Quick message list
   const quickMessages = [
-    '随便看看'
+    'Just browsing'
   ];
 
-  // 发送消息（通用函数）
+  // Send message (generic function)
   const sendMessageToAI = async (message) => {
     if (!message.trim()) return;
 
@@ -43,7 +43,7 @@ function App() {
 
     setMessages(prev => [...prev, userMessage]);
 
-    // 调用后端AI聊天API
+    // Call backend AI chat API
     try {
       const response = await fetch('http://localhost:8000/api/chat', {
         method: 'POST',
@@ -64,26 +64,26 @@ function App() {
         };
         setMessages(prev => [...prev, aiMessage]);
       } else {
-        // 错误处理
+        // Error handling
         const aiMessage = {
           id: Date.now() + 1,
           type: 'ai',
-          content: '抱歉，我现在无法回复您的消息，请稍后再试。'
+          content: 'Sorry, I cannot reply to your message right now. Please try again later.'
         };
         setMessages(prev => [...prev, aiMessage]);
       }
     } catch (error) {
-      console.error('聊天API调用失败:', error);
+      console.error('Chat API call failed:', error);
       const aiMessage = {
         id: Date.now() + 1,
         type: 'ai',
-        content: '网络连接出现问题，请检查网络后重试。'
+        content: 'Network connection problem. Please check your network and try again.'
       };
       setMessages(prev => [...prev, aiMessage]);
     }
   };
 
-  // 表单提交处理
+  // Form submission handling
   const sendMessage = async (e) => {
     e.preventDefault();
     if (!inputEnabled) return;
@@ -91,74 +91,74 @@ function App() {
     setInputMessage('');
   };
 
-  // 快捷按钮点击处理
+  // Quick button click handling
   const handleQuickMessage = async (message) => {
     await sendMessageToAI(message);
   };
 
-  // 解析WorkFlow内容
+  // Parse WorkFlow content
   const parseWorkFlow = (content) => {
     const workflowMatch = content.match(/<WorkFlow>(.*?)<\/WorkFlow>/s);
     if (workflowMatch) {
       try {
         return JSON.parse(workflowMatch[1].trim());
       } catch (e) {
-        console.error('WorkFlow JSON解析错误:', e);
+        console.error('WorkFlow JSON parsing error:', e);
         return null;
       }
     }
     return null;
   };
 
-  // 解析FunctionCall内容
+  // Parse FunctionCall content
   const parseFunctionCall = (content) => {
-    console.log('解析FunctionCall内容:', content);
+    console.log('Parsing FunctionCall content:', content);
     const functionMatch = content.match(/<FunctionCall>(.*?)<\/FunctionCall>/s);
     if (functionMatch) {
-      console.log('匹配到FunctionCall:', functionMatch[1].trim());
+      console.log('Matched FunctionCall:', functionMatch[1].trim());
       try {
         const result = JSON.parse(functionMatch[1].trim());
-        console.log('解析成功:', result);
+        console.log('Parsing successful:', result);
         return result;
       } catch (e) {
-        console.error('FunctionCall JSON解析错误:', e);
+        console.error('FunctionCall JSON parsing error:', e);
         return null;
       }
     }
-    console.log('未匹配到FunctionCall');
+    console.log('No FunctionCall matched');
     return null;
   };
 
-  // openTableList方法 - 在右侧渲染表格
+  // openTableList method - render table on the right side
   const openTableList = (jsonData) => {
-    console.log('openTableList被调用，数据:', jsonData);
+    console.log('openTableList called, data:', jsonData);
     
-    // 确保数据是数组格式
+    // Ensure data is in array format
     let data = jsonData;
     if (typeof jsonData === 'string') {
       try {
         data = JSON.parse(jsonData);
       } catch (e) {
-        console.error('JSON解析失败:', e);
+        console.error('JSON parsing failed:', e);
         return;
       }
     }
     
     if (!Array.isArray(data) || data.length === 0) {
-      console.error('数据格式错误或为空:', data);
+      console.error('Data format error or empty:', data);
       return;
     }
     
-    console.log('处理后的数据:', data);
+    console.log('Processed data:', data);
     
-    // 获取所有列名
+    // Get all column names
     const columns = Object.keys(data[0]);
-    console.log('表格列名:', columns);
+    console.log('Table column names:', columns);
     
-    // 更新右侧展示面板的内容
+    // Update the content of the right display panel
     const tableElement = (
       <div className="table-container">
-        <h3>航班信息</h3>
+        <h3>Flight Information</h3>
         <table className="data-table">
           <thead>
             <tr>
@@ -180,31 +180,31 @@ function App() {
       </div>
     );
     
-    console.log('设置右侧面板内容，列数:', columns.length, '行数:', data.length);
+    console.log('Setting right panel content, columns:', columns.length, 'rows:', data.length);
     setRightPanelContent(tableElement);
   };
 
-  // 右侧面板内容状态
+  // Right panel content state
   const [rightPanelContent, setRightPanelContent] = useState(null);
   
-  // 输入框启用状态
+  // Input box enabled state
   const [inputEnabled, setInputEnabled] = useState(false);
   
-  // 已处理的消息ID集合，避免重复处理
+  // Set of processed message IDs to avoid duplicate processing
   const [processedMessages, setProcessedMessages] = useState(new Set());
 
   return (
     <div className="App">
       <div className="app-header">
-        <h1>AI 助手</h1>
+        <h1>AI Assistant</h1>
       </div>
       
       <div className="main-container">
-        {/* 左侧聊天窗口 */}
+        {/* Left chat window */}
         <div className="chat-panel">
           <div className="chat-messages">
             {messages.map((message) => {
-              // 检查是否包含WorkFlow或FunctionCall
+              // Check if it contains WorkFlow or FunctionCall
               const workflow = parseWorkFlow(message.content);
               const functionCall = parseFunctionCall(message.content);
               
@@ -225,7 +225,7 @@ function App() {
                                 className="workflow-btn"
                                 onClick={() => {
                                   handleQuickMessage(buttonText.trim());
-                                  // 只有当workflow.actived为true时，用户操作后才解锁聊天框
+                                  // Only unlock chat box after user operation when workflow.actived is true
                                   if (workflow.actived === true) {
                                     setTimeout(() => setInputEnabled(true), 500);
                                   }
@@ -243,8 +243,8 @@ function App() {
                               className="calendar-input"
                               onChange={(e) => {
                                 if (e.target.value) {
-                                  handleQuickMessage(`查询${e.target.value}的航班信息`);
-                                  // 只有当workflow.actived为true时，用户操作后才解锁聊天框
+                                  handleQuickMessage(`Query flight information for ${e.target.value}`);
+                                  // Only unlock chat box after user operation when workflow.actived is true
                                   if (workflow.actived === true) {
                                     setTimeout(() => setInputEnabled(true), 500);
                                   }
@@ -253,7 +253,7 @@ function App() {
                             />
                           </div>
                         )}
-                        {/* 检查actived状态并更新输入框状态 */}
+                        {/* Check actived status and update input box status */}
                         {(() => {
                           const messageId = `${message.timestamp}-workflow`;
                           if (workflow.actived !== undefined && !processedMessages.has(messageId)) {
@@ -265,8 +265,8 @@ function App() {
                       </div>
                     ) : functionCall ? (
                       <div className="function-call-container">
-                        <div className="function-info">请在展示区查看结果</div>
-                        {/* 执行FunctionCall */}
+                        <div className="function-info">Please check the results in the display area</div>
+                        {/* Execute FunctionCall */}
                         {(() => {
                           const messageId = `${message.timestamp}-function`;
                           if (!processedMessages.has(messageId)) {
@@ -274,47 +274,47 @@ function App() {
                             
                             functionCall.forEach(func => {
                               if (func.name === 'openTableList') {
-                                console.log('FunctionCall详细信息:', func);
-                                console.log('params类型:', typeof func.params);
-                                console.log('params内容:', func.params);
+                                console.log('FunctionCall details:', func);
+                                console.log('params type:', typeof func.params);
+                                console.log('params content:', func.params);
                                 
-                                // 直接使用params作为表格数据
+                                // Use params directly as table data
                                 let tableData = func.params;
                                 
-                                // 如果params是字符串，尝试解析
+                                // If params is a string, try to parse it
                                 if (typeof func.params === 'string') {
                                   try {
-                                    // 先尝试直接解析
+                                    // Try direct parsing first
                                     tableData = JSON.parse(func.params);
                                   } catch (e) {
-                                    console.error('直接解析params失败:', e);
-                                    // 如果直接解析失败，尝试处理Python字典格式
+                                    console.error('Direct params parsing failed:', e);
+                                    // If direct parsing fails, try to handle Python dictionary format
                                     try {
-                                      // 将Python字典格式转换为JSON格式
+                                      // Convert Python dictionary format to JSON format
                                       let jsonStr = func.params
-                                        .replace(/'/g, '"')  // 单引号转双引号
+                                        .replace(/'/g, '"')  // Convert single quotes to double quotes
                                         .replace(/True/g, 'true')
                                         .replace(/False/g, 'false')
                                         .replace(/None/g, 'null');
                                       tableData = JSON.parse(jsonStr);
-                                      console.log('Python格式转换成功:', tableData);
+                                      console.log('Python format conversion successful:', tableData);
                                     } catch (e2) {
-                                      console.error('Python格式转换也失败:', e2);
+                                      console.error('Python format conversion also failed:', e2);
                                       tableData = null;
                                     }
                                   }
                                 }
                                 
-                                console.log('最终表格数据:', tableData);
+                                console.log('Final table data:', tableData);
                                 
                                 if (tableData && Array.isArray(tableData) && tableData.length > 0) {
                                   setTimeout(() => {
                                     openTableList(tableData);
-                                    // FunctionCall执行完成后解锁聊天框
+                                    // Unlock chat box after FunctionCall execution is complete
                                     setInputEnabled(true);
                                   }, 100);
                                 } else {
-                                  console.log('params数据无效，使用默认数据');
+                                  console.log('params data invalid, using default data');
                                   const defaultData = [
                                     {
                                       "Time": "7:00:00",
@@ -325,7 +325,7 @@ function App() {
                                   ];
                                   setTimeout(() => {
                                     openTableList(defaultData);
-                                    // 使用默认数据后也要解锁聊天框
+                                    // Also unlock chat box after using default data
                                     setInputEnabled(true);
                                   }, 100);
                                 }
@@ -344,7 +344,7 @@ function App() {
             })}
           </div>
 
-          {/* 快捷按钮区域 */}
+          {/* Quick buttons area */}
           <div className="quick-buttons">
             {quickMessages.map((message, index) => (
               <button
@@ -363,21 +363,21 @@ function App() {
               type="text"
               value={inputMessage}
               onChange={(e) => setInputMessage(e.target.value)}
-              placeholder={inputEnabled ? "输入消息..." : "请先完成上述操作..."}
+              placeholder={inputEnabled ? "Enter message..." : "Please complete the above operation first..."}
               disabled={!inputEnabled}
             />
-            <button type="submit" disabled={!inputEnabled}>发送</button>
+            <button type="submit" disabled={!inputEnabled}>Send</button>
           </form>
         </div>
 
-        {/* 右侧展示面板 */}
+        {/* Right display panel */}
         <div className="display-panel">
           <div className="panel-content">
             {rightPanelContent || (
               <div className="empty-state">
                 <div className="empty-icon">📊</div>
-                <h3>等待数据展示</h3>
-                <p>当AI助手调用功能时，相关数据将在此处显示</p>
+                <h3>Waiting for Data Display</h3>
+                <p>When the AI assistant calls functions, related data will be displayed here</p>
               </div>
             )}
           </div>

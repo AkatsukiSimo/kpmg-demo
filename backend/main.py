@@ -6,16 +6,16 @@ import time
 
 app = FastAPI(title="KPMG AI Chat API", version="1.0.0")
 
-# 配置CORS
+# Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],  # React开发服务器地址
+    allow_origins=["http://localhost:3000"],  # React development server address
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# 聊天数据模型
+# Chat data models
 class ChatMessage(BaseModel):
     message: str
 
@@ -26,29 +26,29 @@ class ChatResponse(BaseModel):
 
 @app.get("/")
 async def root():
-    """欢迎页面"""
-    return {"message": "欢迎使用 KPMG AI 聊天助手", "version": "1.0.0"}
+    """Welcome page"""
+    return {"message": "Welcome to KPMG AI Chat Assistant", "version": "1.0.0"}
 
 @app.get("/api/health")
 async def health_check():
-    """健康检查接口"""
-    return {"status": "healthy", "message": "AI聊天服务运行正常"}
+    """Health check endpoint"""
+    return {"status": "healthy", "message": "AI chat service is running normally"}
 
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat_with_ai(message: ChatMessage):
-    """AI聊天接口"""
+    """AI chat endpoint"""
     user_message = message.message.strip()
     
     if not user_message:
-        raise HTTPException(status_code=400, detail="消息不能为空")
+        raise HTTPException(status_code=400, detail="Message cannot be empty")
 
 
-    # 模拟AI思考时间
+    # Simulate AI thinking time
     time.sleep(random.uniform(0.5, 1.5))
 
 
 
-    if any(keyword in user_message.lower() for keyword in ['你好', 'hi']):
+    if any(keyword in user_message.lower() for keyword in ['hello', 'hi']):
         ai_response = """
             <WorkFlow>
                 {
@@ -58,8 +58,8 @@ async def chat_with_ai(message: ChatMessage):
                   ],
                   "type": "button",
                   "action": "skip",
-                  "content": "航班信息;我要订票;投诉建议;",
-                  "prompt": "请问有什么能为您服务?",
+                  "content": "Flight Information;Book Tickets;Complaints & Suggestions;",
+                  "prompt": "How can I help you?",
                   "actived": false
                 }
             </WorkFlow>
@@ -68,7 +68,7 @@ async def chat_with_ai(message: ChatMessage):
             response=ai_response,
             timestamp=time.time()
         )
-    elif '查询' in user_message and '航班信息' in user_message:
+    elif 'query' in user_message.lower() and ('flight' in user_message.lower() or '航班信息' in user_message):
         import json as json_module
         flight_data = [
             {"Time": "06:30:00", "Name": "CA1801", "Takeoff location": "Beijing", "Destination": "Shanghai"},
@@ -91,7 +91,7 @@ async def chat_with_ai(message: ChatMessage):
             response=ai_response,
             timestamp=time.time()
         )
-    elif '航班信息' in user_message:
+    elif 'flight information' in user_message.lower() or '航班信息' in user_message:
         ai_response = """
             <WorkFlow>
                 {
@@ -102,7 +102,7 @@ async def chat_with_ai(message: ChatMessage):
                   "type": "calendar",
                   "action": "skip",
                   "content": "",
-                  "prompt": "请问需要查询哪天的航班信息:",
+                  "prompt": "Which date would you like to query flight information for:",
                   "actived": true
                 }
             </WorkFlow>
@@ -113,10 +113,10 @@ async def chat_with_ai(message: ChatMessage):
         )
 
     simple_responses = [
-        f"收到您的消息：「{user_message}」",
-        f"关于「{user_message}」，我想了解更多细节。",
-        f"「{user_message}」是个有趣的话题！",
-        f"感谢您提到「{user_message}」，请继续说下去。"
+        f"Received your message: '{user_message}'",
+        f"Regarding '{user_message}', I'd like to know more details.",
+        f"'{user_message}' is an interesting topic!",
+        f"Thank you for mentioning '{user_message}', please continue."
     ]
     ai_response = random.choice(simple_responses)
 
